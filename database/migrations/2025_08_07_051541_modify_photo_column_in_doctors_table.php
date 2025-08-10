@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+{
+    Schema::table('doctors', function (Blueprint $table) {
+        // First, drop the existing 'photo' column
+        $table->dropColumn('photo');
+    });
+
+    Schema::table('doctors', function (Blueprint $table) {
+        // Then, re-add 'photo' before 'first_name'
+        $table->string('photo')->nullable()->before('first_name');
+    });
+}
+
+public function down(): void
+{
+    Schema::table('doctors', function (Blueprint $table) {
+        $table->dropColumn('photo');
+    });
+}
+};
