@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name'); // Vaccine name
             $table->string('manufacturer')->nullable();
             $table->string('disease_targeted')->nullable();
-            $table->integer('dose_count')->default(1); // Number of doses
+            $table->integer('dose_count')->nullable(); // Number of doses
             $table->integer('interval_days')->nullable(); // Days between doses
             $table->string('age_group')->nullable(); // e.g. "12+", "Infants"
             $table->string('route')->nullable(); // e.g. "IM", "Oral"
@@ -25,7 +25,7 @@ return new class extends Migration
             $table->date('expiry_date')->nullable();
             $table->string('batch_number')->nullable();
             $table->decimal('price', 8, 2)->default(0.00); // ₱ price
-            $table->integer('stock_quantity')->default(0);
+            $table->integer('stock_quantity')->nullable();
             $table->text('description')->nullable();
             $table->text('side_effects')->nullable();
             $table->text('notes')->nullable();

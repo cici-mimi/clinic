@@ -4,63 +4,62 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
 
   <style>
-    body {
-      background-color: #f5f7fa;
-      padding-top: 2rem;
+  body {
+    background-color: #f5f7fa;
+    padding-top: 2rem;
+  }
+
+  main {
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+  }
+
+  .table-container {
+    border-radius: 0.5rem;
+    margin-bottom: 2rem;
+    /* Removed max-height and overflow-y to disable scroll */
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background-color: #002d72;
+    color: #fff;
+    font-size: 1.1rem;
+    z-index: 2;
+    padding: 1rem;
+  }
+
+  table td, table th {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    padding: 0.75rem 1rem;
+    font-size: 2rem;
+  }
+
+  .card {
+    border-radius: 0.5rem;
+  }
+
+  h3 {
+    margin-bottom: 1rem;
+    color: #002d72;
+  }
+
+  @media (min-width: 992px) {
+    .col-lg-6 {
+      flex: 0 0 48%;
+      max-width: 48%;
     }
 
-    main {
-      background-color: #ffffff;
-      padding: 2rem;
-      border-radius: 0.75rem;
-      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    .row.justify-content-center {
+      gap: 4%;
     }
-
-    .table-container {
-      max-height: 400px;
-      overflow-y: auto;
-      border-radius: 0.5rem;
-      margin-bottom: 2rem;
-    }
-
-    thead th {
-      position: sticky;
-      top: 0;
-      background-color: #002d72;
-      color: #fff;
-      font-size: 1.1rem;
-      z-index: 2;
-      padding: 1rem;
-    }
-
-    table td, table th {
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      overflow: hidden;
-      padding: 0.75rem 1rem;
-      font-size: 1rem;
-    }
-
-    .card {
-      border-radius: 0.5rem;
-    }
-
-    h3 {
-      margin-bottom: 1rem;
-      color: #002d72;
-    }
-
-    @media (min-width: 992px) {
-      .col-lg-6 {
-        flex: 0 0 48%;
-        max-width: 48%;
-      }
-
-      .row.justify-content-center {
-        gap: 4%;
-      }
-    }
-  </style>
+  }
+</style>
 
   @include('home.css')
 </head>
@@ -78,7 +77,6 @@
       <div class="row justify-content-center">
         <!-- Services Table (Left) -->
         <div class="col-lg-6 mb-4">
-          <h3>Services</h3>
           <div class="card shadow">
             <div class="card-body p-0">
               <div class="table-container">
@@ -107,7 +105,6 @@
 
         <!-- Vaccines Table (Right) -->
         <div class="col-lg-6 mb-4">
-          <h3>Vaccines</h3>
           <div class="card shadow">
             <div class="card-body p-0">
               <div class="table-container">
@@ -115,16 +112,15 @@
                   <thead>
                     <tr>
                       <th scope="col">Vaccine Name</th>
-                      <th scope="col">Manufacturer</th>
                       <th scope="col">Price</th>
                     </tr>
                   </thead>
-                  <tbody>'
+                  <tbody>
                     @foreach ($data as $vac_prize)
-                    <td>{{ $vac_prize->name }}</td>
-                    <td>{{ $vac_prize->manufacturer }}</td>
-                    <td>{{ $vac_prize->price }}</td>
-                        
+                    <tr></tr>
+                      <td>{{ $vac_prize->name }}</td>
+                      <td>₱{{ number_format($vac_prize->price, 2) }}</td>
+                    </tr>
                     @endforeach
                     
                   </tbody>

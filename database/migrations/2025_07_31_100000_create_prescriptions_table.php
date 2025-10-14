@@ -25,7 +25,7 @@ return new class extends Migration
             $table->date('end_date'); // The date when the prescription ends.
             $table->enum('status', ['active', 'completed', 'cancelled'])->default('active'); // Status can be active, completed, or cancelled.
             $table->foreignId('user_id')->nullable()->constrained()->onDelete('cascade'); // Assuming you want to link the prescription to a user.
-            // $table->foreignId('patient_id')->constrained()->onDelete('cascade'); // Assuming you want to link the prescription to a patient.
+            $table->foreignId('booking_id')->nullable()->constrained()->onDelete('cascade'); // Assuming you want to link the prescription to a patient.
             
             $table->timestamps(); //This will automatically manage created_at and updated_at timestamps.
         

@@ -11,20 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('doctors', function (Blueprint $table) {
-        $table->string('photo')->nullable(); // Add the photo column
-    });
-
+        Schema::dropIfExists('vaccines');
     }
+
 
     /**
      * Reverse the migrations.
      */
     public function down(): void
     {
-        Schema::table('doctors', function (Blueprint $table) {
-        $table->dropColumn('photo'); // Rollback by removing the column
-    });
-
+        //
     }
 };

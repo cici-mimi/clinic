@@ -16,7 +16,7 @@
                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-">
                     <div class="single-team mb-30">
                         <div class="team-img">
-                            <img style="height:200px; width: 350px;" src="photo/{{$doc->photo}}" alt="">
+                            <img src="photo/{{$doc->photo}}" alt="" style="width: 100%; height: 300px; object-fit: cover; border-radius: 10px;">
                         </div>
                         <div class="team-caption">
                             <h2 class="fw-bold" style="text-align:center;">{{$doc->first_name}} {{$doc->last_name}}</h2>

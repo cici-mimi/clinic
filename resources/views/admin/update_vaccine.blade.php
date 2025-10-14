@@ -13,11 +13,11 @@
 
         <!-- Page Title -->
         <div class="mb-4">
-            <h4 class="fw-semibold">💉Update Vaccine</h4>
+            <h4 class="fw-semibold">Update Vaccine</h4>
         </div>
 
         <!-- Vaccine Form -->
-        <div class="card shadow-sm border-0">
+        <div class="card shadow-sm border-0 bg-white">
             <div class="card-body">
                 <form action="{{ route('edit_vaccine',$data->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf
@@ -91,8 +91,8 @@
                     </div>
 
                     <div class="mt-4 d-flex justify-content-end gap-2">
-                        <button type="submit" class="btn btn-primary">💾 Save</button>
-                        <a href="{{ url()->previous() }}" class="btn btn-secondary">❌ Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <a href="{{ url()->previous() }}" class="btn btn-secondary">Cancel</a>
                     </div>
                 </form>
             </div>

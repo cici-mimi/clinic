@@ -7,22 +7,18 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void
-{
-    Schema::table('doctors', function (Blueprint $table) {
-        // First, drop the existing 'photo' column
-        $table->dropColumn('photo');
-    });
+    {
+        // Add 'photo' column to the 'doctors' table
+        Schema::table('doctors', function (Blueprint $table) {
+            // $table->string('photo')->nullable(); // Laravel adds it at the end
+        });
+    }
 
-    Schema::table('doctors', function (Blueprint $table) {
-        // Then, re-add 'photo' before 'first_name'
-        $table->string('photo')->nullable()->before('first_name');
-    });
-}
-
-public function down(): void
-{
-    Schema::table('doctors', function (Blueprint $table) {
-        $table->dropColumn('photo');
-    });
-}
+    public function down(): void
+    {
+        // Remove 'photo' column if rolling back
+        Schema::table('doctors', function (Blueprint $table) {
+            $table->dropColumn('photo');
+        });
+    }
 };

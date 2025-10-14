@@ -1,21 +1,22 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Http\Request;
 
 use App\Models\User;
-use Illuminate\support\Facades\Auth;
+use App\Models\Doctor;
+use App\Models\Booking;
+use App\Models\Logbook;
+use App\Models\Vaccine;
+use App\Models\Medicine;
+use App\Models\Services;
+use App\Models\LogbookDate;
+
+use Carbon\Carbon;
 
 use App\Models\Prescription;
-use App\Models\Medicine;
-use App\Models\Vaccine;
-use App\Models\Services;
-use App\Models\Doctor;
-use App\Models\Availability;
-use App\Models\Appointment;
 
-
-
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Contracts\Service\ServiceCollectionInterface;
 
 
@@ -24,25 +25,73 @@ class AdminController extends Controller
 {
     public function index()
     {
-        if(Auth::id()) 
-            {
+        if (Auth::id()) {
             $usertype = Auth::user()->usertype;
-            
-            if($usertype=='user')
-            {
+
+            if ($usertype == 'user') {
                 $doctor = Doctor::all();
-                return view('home.index',compact('doctor'));
-            }
-            else if($usertype=='admin')
-            {
-                return view('admin.index');
-            }
-            else
-            {
+                return view('home.services_page', compact('doctor'));
+            } 
+            else if ($usertype == 'admin') {
+                // --- Total Counts ---
+                $user = User::count();
+                $appointment = Booking::count();
+
+                // --- Today's Counts ---
+                $todays_users = User::whereDate('created_at', today())->count();
+                $todays_appointments = Booking::whereDate('created_at', today())->count();
+
+                //pending counts for monitor purposes
+                $pending = Booking::where('status', 'pending')->count();
+
+                // --- Appointments Last 7 Days ---
+                $appointmentsData = Booking::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+                    ->where('created_at', '>=', now()->subDays(6))
+                    ->groupBy('date')
+                    ->orderBy('date', 'asc')
+                    ->pluck('count', 'date');
+
+                $dates = [];
+                $counts = [];
+                foreach (range(6, 0) as $i) {
+                    $day = now()->subDays($i)->toDateString();
+                    $dates[] = $day;
+                    $counts[] = $appointmentsData[$day] ?? 0;
+                }
+
+                // --- Users Last 7 Days ---
+                $usersData = User::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+                    ->where('created_at', '>=', now()->subDays(6))
+                    ->groupBy('date')
+                    ->orderBy('date', 'asc')
+                    ->pluck('count', 'date');
+
+                $user_dates = [];
+                $user_counts = [];
+                foreach (range(6, 0) as $i) {
+                    $day = now()->subDays($i)->toDateString();
+                    $user_dates[] = $day;
+                    $user_counts[] = $usersData[$day] ?? 0;
+                }
+
+                return view('admin.index', compact(
+                    'user',
+                    'appointment',
+                    'todays_users',
+                    'todays_appointments',
+                    'dates',
+                    'counts',
+                    'user_dates',
+                    'user_counts',
+                    'pending'
+                ));
+            } 
+            else {
                 return redirect()->back();
             }
         }
     }
+
 
     public function home()
     {
@@ -79,6 +128,8 @@ class AdminController extends Controller
     {
         $data = new Prescription(); 
 
+        $data->user_id = $request->user_id; // 👈 This connects the prescription to the user
+
         $data->patient_name = $request->patient_name;
         $data->birthdate = $request->birthdate;
         $data->medication = $request->medication;
@@ -111,8 +162,35 @@ class AdminController extends Controller
 
     public function show()
     {
+        $presc = User::all(); // keep your original variable
+
+        $deletedCount = 0;
+
+        foreach ($presc as $user) {
+            // Delete if missing critical info
+            if (!$user->first_name || !$user->last_name) {
+                $user->delete(); // or forceDelete() if needed
+                $deletedCount++;
+            }
+        }
+
+        // Refresh the list after cleanup
         $presc = User::all();
+
+        // Flash a warning if any were deleted
+        if ($deletedCount > 0) {
+            session()->flash('warning', "$deletedCount user(s) were removed due to missing or invalid data.");
+        }
+
         return view('admin.view_prescription', compact('presc'));
+
+    }
+
+
+    public function showAddPrescriptionForm()
+    {
+        // $users = User::all(); // If you want to select a user for the prescription
+        return view('home.prescriptions', compact('users'));
     }
         
 
@@ -369,6 +447,15 @@ class AdminController extends Controller
         return view('admin.doctor',compact('doctor'));
     }
 
+    public function services_page()
+    {
+        // Fetch all doctors from the database
+        $doctor = Doctor::all();
+        
+        // Pass the fetched data to the view
+        return view('home.services_page', compact('doctor'));
+    }
+
     public function add_doctor(Request $request)
     {
         $doctor = new Doctor();
@@ -446,40 +533,6 @@ class AdminController extends Controller
         return redirect()->route('doctor')->with('success', 'Doctor updated successfully.');
     }
 
-
-//     Public function admin_index()
-//     {
-//         $availabilities = Availability::where('is_booked',false)->orderBy('date')->get();
-//         return view('admin.availabilities.index',compact('availabilities'));
-
-//     }
-
-//     public function admin_store(Request $request)
-// {
-//     $request->validate([
-//         'date' => 'required|date',
-//         'time' => 'required',
-//     ]);
-
-//     Availability::create([
-//         'date' => $request->date,
-//         'time' => $request->time,
-//         'is_booked' => false,
-//     ]);
-
-//     return redirect()->route('admin.availabilities.index')->with('success', 'Slot added!');
-// }
-
-//     public function patients_appointment()
-//     {
-//         return view('admin.booked');
-//     }
-
-//     public function admin_appointments()
-//     {
-//         $appointments = Appointment::with('slot')->orderBy('appointment_date')->get();
-//         return view('admin.booked', compact('appointments'));
-//     }
 
     // Show all vaccines
         public function vaccine_list()
@@ -608,5 +661,166 @@ class AdminController extends Controller
 
 
 
+    public function userprofile()
+    {
+        $user = Auth::user();
+        
+        $prescriptions = $user->prescriptions()->latest()->get();
 
+        $info = Booking::where('user_id', $user->id)
+        ->whereNotNull('height')
+        ->whereNotNull('weight')
+        ->latest()
+        ->first();
+
+
+        return view('home.userprofile', compact('user', 'prescriptions','info'));
+    }
+
+
+    public function userPrescriptions()
+    {
+        $user = Auth::user(); // still relies on user being logged in
+        $prescriptions = $user ? $user->prescriptions()->latest()->get() : collect();
+
+
+
+        return view('home.userprescriptions', compact('prescriptions'));
+    }
+
+/**
+ * Display a list of logbook dates, optionally filtered by a search query.
+ *
+ * This method handles incoming requests to view attendance records.
+ * If a 'query' parameter is present in the request, it filters the logbook
+ * dates by matching the query against the 'date' or 'weekday' fields.
+ * Otherwise, it returns all logbook dates ordered by the most recent.
+ *
+ */
+
+    public function attendance(Request $request)
+    {
+        $query = $request->input('query');
+
+        if ($query) {
+            // Filter by date or weekday containing the search query
+            $dates = LogbookDate::where('date', 'like', "%$query%")
+                        ->orWhere('weekday', 'like', "%$query%")
+                        ->orderBy('date', 'desc')
+                        ->get();
+        } else {
+            $dates = LogbookDate::orderBy('date', 'desc')->get();
+        }
+
+        return view('admin.logbook-dates', compact('dates'));
+    }
+
+
+    public function logbookStats()
+    {
+        $today = Carbon::today()->toDateString();
+
+        // Count today's logbook entries using created_at
+        $logbookToday = Logbook::whereDate('created_at', $today)->count();
+
+        // Weekly logbook counts
+        $weekDates = [];
+        $logbookCounts = [];
+
+        foreach (range(6, 0) as $i) {
+            $day = Carbon::today()->subDays($i)->toDateString();
+            $weekDates[] = $day;
+            $logbookCounts[] = Logbook::whereDate('created_at', $day)->count();
+        }
+
+        return response()->json([
+            'today' => $logbookToday,
+            'weekDates' => $weekDates,
+            'logbookCounts' => $logbookCounts,
+        ]);
+    }
+
+
+
+
+        // --- Level 1: Save new date via AJAX
+    public function storeDate(Request $request)
+    {
+        $request->validate([
+            'date' => 'required|date',
+            'weekday' => 'required|string|max:20',
+        ]);
+
+        $logDate = LogbookDate::create([
+            'date' => $request->date,
+            'weekday' => $request->weekday,
+        ]);
+
+        return response()->json(['success' => true, 'date' => $logDate->date]);
+    }
+
+    // --- Level 2: Show log entries for a date
+    public function entries($dateId)
+    {
+        $logDate = LogbookDate::findOrFail($dateId);
+
+        $query = Logbook::where('logbook_date_id', $logDate->id);
+
+        if ($search = request('search')) {
+            $query->where(function($q) use ($search) {
+                $q->where('first_name', 'like', "%{$search}%")
+                ->orWhere('last_name', 'like', "%{$search}%")
+                ->orWhere('age', 'like', "%{$search}%");
+            });
+        }
+
+        $logs = $query->orderBy('id')->get();
+
+        return view('admin.logbook-entries', compact('logs', 'logDate'));
+    }
+
+
+
+    // --- Level 2: Store a log entry
+    public function storeEntry(Request $request, $date)
+    {
+        $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name'  => 'required|string|max:255',
+            'age'        => 'required|integer|min:1',
+        ]);
+
+        // Find the logbook date record
+        $logDate = LogbookDate::where('date', $date)->firstOrFail();
+
+        $log = Logbook::create([
+            'first_name' => $request->first_name,
+            'last_name'  => $request->last_name,
+            'age'        => $request->age,
+            'phone_number' => $request->phone_number, // New field
+            'address' => $request->address,           // New field
+            'logbook_date_id' => $logDate->id, // associate the logbook entry
+            'date' => $logDate->date,          // optional
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'log' => $log
+        ]);
+    }
+
+
+    public function updateEntry(Request $request, $date, $id) {
+        $log = Logbook::findOrFail($id);
+        $log->update($request->all());
+        return response()->json(['success' => true]);
+    }
+
+    public function deleteEntry($date, $id) {
+        $log = Logbook::findOrFail($id);
+        $log->delete();
+        return response()->json(['success' => true]);
+    }
+
+    
 }

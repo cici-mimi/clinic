@@ -11,7 +11,7 @@
     <div class="page-content">
         <div class="page-header">
             <div class="container-fluid">
-                <h3 class="mb-4">💊 Update Medicine</h3>
+                <h3 class="mb-4"> Update Medicine</h3>
 
                 <form action="{{ route('edit_medicine', $data->id) }}" method="POST" enctype="multipart/form-data" class="bg-white p-4 rounded shadow-sm">
                     @csrf
@@ -65,8 +65,8 @@
                     </div>
 
                     <div class="mt-4 d-flex justify-content-end gap-2">
-                        <button value="Update Prescription" type="submit" class="btn btn-primary px-4">💾 Update</button>
-                        <a href="{{ url()->previous() }}" class="btn btn-secondary px-4">❌ Cancel</a>
+                        <button value="Update Prescription" type="submit" class="btn btn-primary px-4">Update</button>
+                        <a href="{{ url()->previous() }}" class="btn btn-secondary px-4">Cancel</a>
                     </div>
                 </form>
             </div>
@@ -74,6 +74,20 @@
 
         @include('admin.footer')
     </div>
+
+    <style>
+        .btn-primary {
+            background-color: #004080;
+            border-color: #4e73df;
+            margin-right: 10px;
+        }
+
+        .btn-primary:hover {
+            background-color: #003366;
+            border-color: #2e59d9;
+        }
+    </style>
+
 </body>
 </html>
 

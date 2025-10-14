@@ -16,9 +16,8 @@
                                 <nav>
                                     <ul id="navigation" class="d-flex align-items-center">
                                         <li class="nav-item"><a class="nav-link" href="{{route('mainhomepage')}}">Home</a></li>
-                                        <li class="nav-item"><a class="nav-link" href="#">About</a></li>
-                                        <li class="nav-item"><a href="{{route('check_prices')}}" class=" nav-link">Check Prices</a>
-                                        </li>    
+                                        {{-- <li class="nav-item"><a class="nav-link" href="#">About</a></li> --}}
+                                         
                                         @if (Route::has('login'))
                                             @auth
                                                 <x-app-layout>
@@ -36,6 +35,10 @@
                                                 @endif
                                             @endauth
                                         @endif
+                                        <li class="nav-item"><a href="{{route('about')}}" class=" nav-link">About Us</a></li>
+                                        <li class="nav-item"><a href="{{route('services_page')}}" class=" nav-link">Services</a></li>
+                                        <li class="nav-item"><a href="{{route('check_booking')}}" class=" nav-link">Check Booking Status</a></li>
+                                        <li class="nav-item"><a href="{{route('check_prices')}}" class=" nav-link">Check Prices</a></li>   
                                     </ul>
                                 </nav>
                             </div>

@@ -1,56 +1,93 @@
 <!doctype html>
-<html class="no-js" lang="zxx">
+<html lang="en">
 <head>
-
-@include('home.css')    
+  <meta charset="UTF-8">
+  <title>Clinic Homepage</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  @include('home.css')
+  <style>
+    .chat-float-btn {
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      background-color: #002d72;
+      color: white;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 999;
+      transition: background-color 0.3s ease;
+    }
+    .chat-float-btn:hover {
+      background-color: #0048a4;
+    }
+    .chat-banner {
+      background-color: #e9f2ff;
+      padding: 3rem 1rem;
+      text-align: center;
+      border-radius: 0.75rem;
+      margin: 2rem auto;
+      max-width: 800px;
+    }
+    .chat-banner h2 {
+      color: #002d72;
+      margin-bottom: 1rem;
+    }
+    .chat-banner p {
+      font-size: 1.2rem;
+      color: #333;
+    }
+  </style>
 </head>
 <body>
-    <!-- ? Preloader Start -->
-@include('home.preloader')
-    <!-- Preloader Start -->
-<header>
-@include('home.headerstart')
-</header>
-<main>
-    <!--? slider Area Start-->
-@include('home.slider')
-    <!-- slider Area End-->
-    <!--? About Start-->
-{{-- @include('home.about') --}}
-    <!-- About  End-->
-@include('home.team')
 
-    <!--? department_area_start  -->
-@include('home.department')
-    <!-- depertment area end  -->
-     <!--? Gallery Area Start -->
-{{-- @include('home.gallery') --}}
-    <!-- Gallery Area End -->
-    <!--? All startups Start -->
-{{-- @include('home.allstartups') --}}
-    <!--All startups End -->
-     <!--? Team Start -->
-    <!-- Team End -->
-     <!--? Contact form Start -->
-@include('home.contactform')
-    <!-- Contact form End -->
-    <!--? gallery Products Start -->
-@include('home.galleryproducts')
-    <!-- gallery Products End -->
-    <!--? Blog start -->
-@include('home.blog')
-    <!-- Blog End -->
-    </main>
-    <footer>
-        <!--? Footer Start-->
-@include('home.footer')
-        <!-- Footer End-->
-    </footer>
-    <!-- Scroll Up -->
-@include('home.scrollup')
-    <!-- JS here -->
-@include('home.js')
-</main>
-    
-    </body>
+  <header>
+    @if(Auth::check())
+      @include('home.userheaderstart')
+    @else
+      @include('home.headerstart')
+    @endif
+  </header>
+
+  <main>
+    @include('home.slider')
+
+    <!-- ✨ Chat Invitation Banner -->
+    <section class="chat-banner">
+      <h2>Need Help?</h2>
+      <p>Our admins are online and ready to chat with you.</p>
+      <a href="{{ route('userchats') }}" class="btn btn-primary btn-lg">
+        <i class="bi me-2"></i> Start Chatting
+      </a>
+    </section>
+
+    @include('home.galleryproducts')
+  </main>
+
+  <footer>
+    @include('home.footer')
+  </footer>
+
+  @include('home.scrollup')
+  @include('home.js')
+
+  <!-- ✨ Floating Chat Button -->
+  @auth
+    @if(Auth::user()->usertype === 'user')
+      <a href="{{ route('userchats') }}" class="chat-float-btn" title="Chat with Admin">
+        <i class="bi bi-person-lines-fill"></i>
+      </a>
+    @endif
+  @endauth
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
 </html>

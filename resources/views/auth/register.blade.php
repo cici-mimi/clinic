@@ -10,31 +10,35 @@
             @csrf
 
             <div>
-                <x-label for="name" value="{{ __('Name') }}" />
-                <x-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
+                <x-input id="first_name" placeholder="First Name" class="block mt-1 w-full" style="text-transform: capitalize;" type="text" name="first_name" :value="old('first_name')" required autocomplete="given-name" />
+            <div class="mt-4">
+                <x-input id="last_name" placeholder="Last Name" class="block mt-1 w-full" style="text-transform: capitalize;" type="text" name="last_name" :value="old('last_name')" required autocomplete="family-name" />
             </div>
 
-            
-
             <div class="mt-4">
-                <x-label for="email" value="{{ __('Email') }}" />
-                <x-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
+                {{-- <x-label for="email" value="{{ __('Email') }}" /> --}}
+                <x-input id="email" placeholder="Email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
             </div>
 
             <div>
-                <x-label for="phone" value="{{ __('Phone') }}" />
-                <x-input id="phone" class="block mt-1 w-full" type="text" name="phone" :value="old('phone')" required autofocus autocomplete="phone" />
+                {{-- <x-label for="phone" value="{{ __('Phone') }}" /> --}}
+                <x-input id="phone" placeholder="Phone" class="block mt-1 w-full" type="text" name="phone" :value="old('phone')" required autofocus autocomplete="phone" />
+            </div>
+
+            <div>
+                {{-- <x-label for="address" value="{{ __('Address') }}" /> --}}
+                <x-input id="address" placeholder="Address" class="block mt-1 w-full" type="text" name="address" :value="old('address')" required autofocus autocomplete="address" />
             </div>
 
 
             <div class="mt-4">
-                <x-label for="password" value="{{ __('Password') }}" />
-                <x-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
+                {{-- <x-label for="password" value="{{ __('Password') }}" /> --}}
+                <x-input id="password" placeholder="Password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
             </div>
 
             <div class="mt-4">
-                <x-label for="password_confirmation" value="{{ __('Confirm Password') }}" />
-                <x-input id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
+                {{-- <x-label for="password_confirmation" value="{{ __('Confirm Password') }}" /> --}}
+                <x-input id="password_confirmation" placeholder="Confirm Password" class="block mt-1 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
             </div>
 
             @if (Laravel\Jetstream\Jetstream::hasTermsAndPrivacyPolicyFeature())

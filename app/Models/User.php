@@ -10,6 +10,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
 
+use App\Models\Prescription;
+use App\Models\Booking;
+
+
 class User extends Authenticatable
 {
     use HasApiTokens;
@@ -26,7 +30,9 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
-        'name',
+        'first_name',
+        'last_name',
+        'address',
         'email',
         'password',
         'phone',
@@ -64,6 +70,25 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'last_login_at' => 'datetime',
         ];
+    }
+
+    
+    use HasApiTokens, HasFactory, Notifiable;
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    public function prescriptions()
+    {
+        return $this->hasMany(\App\Models\Prescription::class);
+    }
+
+    public function getNameAttribute()
+    {
+        return ucfirst(strtolower($this->first_name)) . ' ' . ucfirst(strtolower($this->last_name));
     }
 }
